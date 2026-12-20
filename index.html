@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Work-Style Snapshot: SDI-Style Questionnaire</title>
+<meta name="claude:search" content="A nine-question work-style quiz in the style of a motivational-values inventory. A person picks answers for how they act when things go well and when they face conflict, then optionally enters name, email and company to see a Blue, Red or Green style result with strengths, stress habits and a tip for working with their hardest match. Clean white card layout with a progress bar." />
+<style>
+:root{--bg:#fff;--card:#fff;--text:#111827;--muted:#6b7280;--accent:#7c3aed;--accent-hover:#6d28d9;--border:#e5e7eb;--blue:#2563eb;--red:#dc2626;--green:#059669}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="quiz-card" id="app">
+<style>
+.quiz-card{background:#fff;width:100%;max-width:580px;border-radius:16px;padding:32px 24px;border:none}
+.progress-wrap{height:6px;background:var(--border);border-radius:999px;overflow:hidden;margin-bottom:24px}
+.progress-bar{height:100%;width:0;background:var(--accent);transition:width .3s ease}
+.step-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.section-tag{display:inline-block;font-size:12px;color:var(--muted);margin-bottom:10px}
+h2{font-size:22px;line-height:1.3;margin:0 0 20px}
+.options{display:flex;flex-direction:column;gap:12px}
+.option-btn{width:100%;text-align:left;background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:18px 18px;font-size:16px;line-height:1.4;color:var(--text);cursor:pointer;transition:all .15s ease;font-family:inherit;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.option-btn::after{content:"";flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid #d1d5db;background:#fff center/14px no-repeat;transition:all .15s ease}
+.option-btn:hover,.option-btn:focus-visible{border-color:var(--accent);background:#faf7ff;outline:none}
+.option-btn.picked{border-color:#111827;background:#f3ecff}
+.option-btn.picked::after{border-color:var(--accent);background-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E")}
+.back-btn{margin-top:18px;background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;padding:4px 0;font-family:inherit}
+.back-btn:hover{color:var(--text)}
+.preview-box{background:#f9fafb;border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:20px;line-height:1.5}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.field input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;background:var(--card);color:var(--text);font-family:inherit}
+.field input:focus{outline:none;border-color:var(--accent)}
+.helper{font-size:12px;color:var(--muted);margin-top:4px}
+.error{font-size:12px;color:var(--red);margin-top:4px;min-height:0}
+.submit-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:14px;font-size:16px;font-weight:600;cursor:pointer;margin-top:6px;font-family:inherit}
+.submit-btn:hover{background:var(--accent-hover)}
+.link-btn{display:block;margin:14px auto 0;background:none;border:none;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer;font-family:inherit}
+.privacy{text-align:center;font-size:12px;color:var(--muted);margin-top:10px}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;color:#fff;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin:0 6px 10px 0}
+.sub{color:var(--muted);font-size:14px;margin:-10px 0 16px}
+.bars{margin:16px 0 8px}
+.bar-row{display:grid;grid-template-columns:96px 1fr 40px;align-items:center;gap:10px;font-size:13px;margin-bottom:8px}
+.bar-track{height:10px;background:var(--border);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;transition:width .5s ease}
+.result-grid{display:grid;gap:12px;margin:18px 0}
+.result-item{background:#f9fafb;border:1px solid var(--border);border-radius:10px;padding:14px}
+.result-item h4{margin:0 0 6px;font-size:14px}
+.result-item p{margin:0;font-size:14px;line-height:1.45;color:var(--text);opacity:.85}
+.note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.4}
+.hidden{display:none}
+</style>
+
+<div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+<div id="questionScreen">
+  <div class="step-label" id="stepLabel"></div>
+  <div class="section-tag" id="sectionTag"></div>
+  <h2 id="questionText"></h2>
+  <div class="options" id="optionsContainer"></div>
+  <button class="back-btn hidden" id="backBtn" type="button">← Back</button>
+</div>
+
+<div id="gateScreen" class="hidden">
+  <div class="step-label">Snapshot ready</div>
+  <h2>Where should we send your "How to Work With Me" cheat sheet?</h2>
+  <div class="preview-box" id="previewBox"></div>
+  <form id="leadForm" novalidate>
+    <div class="field">
+      <label for="firstName">First name</label>
+      <input type="text" id="firstName" autocomplete="given-name" placeholder="e.g., Maya" />
+      <div class="error" id="errName"></div>
+    </div>
+    <div class="field">
+      <label for="email">Work email</label>
+      <input type="email" id="email" autocomplete="email" placeholder="maya@company.com" />
+      <div class="error" id="errEmail"></div>
+    </div>
+    <div class="field">
+      <label for="company">Company</label>
+      <input type="text" id="company" autocomplete="organization" placeholder="e.g., Acme Corp" />
+      <div class="helper">Helps us tailor examples to your team.</div>
+      <div class="error" id="errCompany"></div>
+    </div>
+    <button type="submit" class="submit-btn">Unlock my full snapshot →</button>
+    <div class="privacy" id="privacyLine"></div>
+  </form>
+  <button class="link-btn hidden" id="skipBtn" type="button">Skip and just show my result</button>
+</div>
+
+<div id="resultScreen" class="hidden">
+  <div id="badgeRow"></div>
+  <h2 id="resultTitle"></h2>
+  <p class="sub" id="resultSubtitle"></p>
+  <div class="bars" id="bars"></div>
+  <div class="result-grid">
+    <div class="result-item"><h4>What drives you</h4><p id="resDrive"></p></div>
+    <div class="result-item"><h4>Your go-to strengths</h4><p id="resStrength"></p></div>
+    <div class="result-item"><h4>Watch out when stressed</h4><p id="resOverdone"></p></div>
+    <div class="result-item hidden" id="shiftBox"><h4>Your style shifts under conflict</h4><p id="resShift"></p></div>
+    <div class="result-item"><h4>How to work better with your toughest match</h4><p id="resFriction"></p></div>
+  </div>
+  <button class="submit-btn" id="restartBtn" type="button">Retake snapshot</button>
+  <div class="note">This is a simple SDI-inspired set of questions for self-reflection purposes. For the full SDI assessment, please get in touch with us at Leadership Resources Malaysia.</div>
+</div>
+</main>
+
+<script>
+/* ---------- CONFIG ---------- */
+const CONFIG = {
+  REQUIRE_GATE: true,     // false = show result immediately, no lead form
+  ALLOW_SKIP: true,       // show "Skip" link on the lead form
+  WEBHOOK_URL: "https://script.google.com/macros/s/AKfycbxhQPf518dIBiBQCwllIg5y9N0ljofl_nWRCSrm-aA/dev"  // NOTE: this is a test (/dev) URL. Visitors need the /exec URL from Deploy > Manage deployments.
+};
+
+/* ---------- CONTENT ---------- */
+// type: blue = people-driven, red = performance-driven, green = process-driven
+const TYPES = {
+  blue:  { name:"Blue · People-Driven",      short:"People",      color:"#2563eb",
+    drive:"You care about trust, harmony and making sure people feel valued and included.",
+    strength:"You build relationships fast, listen well and keep morale up through tough stretches.",
+    overdone:"Under pressure you may over-commit, say yes too often or dodge the hard conversation to keep the peace." },
+  red:   { name:"Red · Performance-Driven",  short:"Performance", color:"#dc2626",
+    drive:"You are energized by momentum, clear wins and solving problems quickly.",
+    strength:"You take initiative, make tough calls and keep projects moving when others stall.",
+    overdone:"Under pressure you may come across as impatient, blunt or quick to take over." },
+  green: { name:"Green · Process-Driven",    short:"Process",     color:"#059669",
+    drive:"You value clarity, fairness, quality and having a sound plan before acting.",
+    strength:"You spot risks early, bring structure to chaos and make sure work is accurate.",
+    overdone:"Under pressure you may over-analyze, withdraw into detail or resist a quick pivot." }
+};
+
+const QUESTIONS = [
+  { section:"When things are going well", text:"Your project is going well. What matters most to you?", options:[
+    {label:"The team feels good and stays connected", type:"blue"},
+    {label:"We hit the goal and get results fast", type:"red"},
+    {label:"There is a clear plan and we do it the right way", type:"green"}]},
+  { section:"When things are going well", text:"Which compliment sounds most like you on a good day?", options:[
+    {label:"\u201CYou always make people feel heard.\u201D", type:"blue"},
+    {label:"\u201CYou get things done when others stall.\u201D", type:"red"},
+    {label:"\u201CYou catch problems before they happen.\u201D", type:"green"}]},
+  { section:"When things are going well", text:"You are given a free afternoon at work. What do you do?", options:[
+    {label:"Check in with teammates and see who needs support", type:"blue"},
+    {label:"Push the highest-impact item over the line", type:"red"},
+    {label:"Tidy the process, documentation or data behind the work", type:"green"}]},
+  { section:"When things are going well", text:"A new initiative is announced. What is your first question?", options:[
+    {label:"How will this affect the people involved?", type:"blue"},
+    {label:"What is the target and when do we start?", type:"red"},
+    {label:"What are the steps, risks and success measures?", type:"green"}]},
+  { section:"When you hit conflict", text:"A coworker disagrees with you in a meeting. What is your first instinct?", options:[
+    {label:"Smooth things over so nobody gets upset", type:"blue"},
+    {label:"Push back and defend the outcome", type:"red"},
+    {label:"Ask for facts, rules or steps, and slow things down", type:"green"}]},
+  { section:"When you hit conflict", text:"A deadline is at risk and tension is rising. What do you tend to do?", options:[
+    {label:"Reassure people and take on extra work yourself", type:"blue"},
+    {label:"Take charge and tell people what needs to happen", type:"red"},
+    {label:"Go quiet and re-check the details before speaking", type:"green"}]},
+  { section:"When you hit conflict", text:"When you are stressed, which habit sneaks up on you?", options:[
+    {label:"Saying \u201Cyes\u201D to too much or avoiding hard talks", type:"blue"},
+    {label:"Taking over or sounding too blunt", type:"red"},
+    {label:"Overthinking or getting stuck on details", type:"green"}]},
+  { section:"When you hit conflict", text:"Someone criticizes your work. What stings most?", options:[
+    {label:"Feeling that they are upset with me", type:"blue"},
+    {label:"Being told I am not effective", type:"red"},
+    {label:"Being told I was careless or got it wrong", type:"green"}]},
+  { section:"One last thing", text:"Who is hardest for you to work with right now?", friction:true, options:[
+    {label:"People who move too fast and skip steps", type:"red"},
+    {label:"People who talk a lot without deciding", type:"blue"},
+    {label:"People who are rigid or slow to act", type:"green"}]}
+];
+
+// FRICTION[mine][theirs]
+const FRICTION = {
+  blue:{
+    red:"Their bluntness is usually about speed, not about you. Ask for the goal first, then say what you need from them in one plain sentence instead of hinting.",
+    blue:"You both avoid the hard bit. Name the issue gently but out loud, and agree who will raise it so it does not sit between you.",
+    green:"Their pause is care, not coldness. Give them the question in advance and ask what they need to feel safe deciding."},
+  red:{
+    red:"Two drivers collide on who leads. Agree on who owns the decision up front, and split the work by outcome rather than by step.",
+    blue:"Summarize what you heard in one sentence, then ask: \u201CWhat is our next step and who owns it?\u201D Acknowledge the people side before pushing the pace.",
+    green:"Share the \u201Cwhy\u201D behind moving fast and give them one clear guardrail so it is safe to say yes. Ask for their top two risks, not a full audit."},
+  green:{
+    red:"Ask for the top goal first, then agree on the two or three must-have checks so speed does not break quality.",
+    blue:"Offer a simple decision frame (options, criteria, deadline) so the conversation lands somewhere. Give a little warmth before the facts.",
+    green:"You can both stall on detail. Set a decision deadline and a \u201Cgood enough\u201D bar before you start digging."}
+};
+
+/* ---------- STATE ---------- */
+let current = 0;
+const answers = [];
+const order = QUESTIONS.map(q => shuffle(q.options.slice()));  // fixed per session so Back keeps positions
+let lead = null;
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+const $ = id => document.getElementById(id);
+const show = id => $(id).classList.remove("hidden");
+const hide = id => $(id).classList.add("hidden");
+
+/* ---------- QUESTIONS ---------- */
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  $("stepLabel").textContent = `Question ${current+1} of ${QUESTIONS.length}`;
+  $("sectionTag").textContent = q.section;
+  $("questionText").textContent = q.text;
+  $("progressBar").style.width = `${(current/QUESTIONS.length)*100}%`;
+  $("backBtn").classList.toggle("hidden", current===0);
+  const box = $("optionsContainer"); box.innerHTML = "";
+  order[current].forEach(opt=>{
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "option-btn" + (answers[current]===opt ? " picked" : "");
+    b.textContent = opt.label;
+    b.addEventListener("click", ()=>select(opt));
+    box.appendChild(b);
+  });
+}
+function select(opt){
+  answers[current] = opt;
+  if(current < QUESTIONS.length-1){ current++; renderQuestion(); }
+  else finish();
+}
+$("backBtn").addEventListener("click", ()=>{ if(current>0){ current--; renderQuestion(); }});
+
+/* ---------- SCORING ---------- */
+function tally(from, to){
+  const s = {blue:0, red:0, green:0};
+  for(let i=from;i<to;i++){ const a=answers[i]; if(a && !QUESTIONS[i].friction) s[a.type]++; }
+  return s;
+}
+function ranked(s){ return Object.entries(s).sort((a,b)=>b[1]-a[1]); }
+function analyse(){
+  const good = tally(0,4), conflict = tally(4,8);
+  const total = {blue:good.blue+conflict.blue, red:good.red+conflict.red, green:good.green+conflict.green};
+  const r = ranked(total);
+  const primary = r[0][0];
+  const blend = (r[1][1] >= r[0][1]-1 && r[1][1] > 0) ? r[1][0] : null;   // second type within 1 point
+  const goodTop = ranked(good)[0], conTop = ranked(conflict)[0];
+  const goodClear = goodTop[1] >= 2 && goodTop[1] > ranked(good)[1][1];
+  const conClear  = conTop[1]  >= 2 && conTop[1]  > ranked(conflict)[1][1];
+  const shift = (goodClear && conClear && goodTop[0] !== conTop[0]) ? {from:goodTop[0], to:conTop[0]} : null;
+  const hard = answers[QUESTIONS.length-1].type;
+  return {total, primary, blend, shift, hard};
+}
+
+/* ---------- GATE ---------- */
+function finish(){
+  $("progressBar").style.width = "90%";
+  hide("questionScreen");
+  if(!CONFIG.REQUIRE_GATE){ showResult(); return; }
+  const a = analyse();
+  const label = a.blend ? `${TYPES[a.primary].name} with a strong ${TYPES[a.blend].short} streak` : TYPES[a.primary].name;
+  const hardLine = {red:"fast-moving, blunt communicators", blue:"people who talk a lot without deciding", green:"rigid or slow-to-act teammates"}[a.hard];
+  $("previewBox").innerHTML = "";
+  $("previewBox").append("Based on your answers, you lean ");
+  const s1 = document.createElement("strong"); s1.textContent = label; $("previewBox").append(s1);
+  $("previewBox").append(" \u2014 and your biggest friction point is usually with ");
+  const s2 = document.createElement("strong"); s2.textContent = hardLine; $("previewBox").append(s2, ".");
+  $("privacyLine").textContent = CONFIG.WEBHOOK_URL ? "No spam. Just your snapshot and one follow-up." : "Your answers stay on this page.";
+  $("skipBtn").classList.toggle("hidden", !CONFIG.ALLOW_SKIP);
+  show("gateScreen");
+}
+$("skipBtn").addEventListener("click", ()=>{ lead = null; hide("gateScreen"); showResult(); });
+
+$("leadForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const firstName = $("firstName").value.trim(), email = $("email").value.trim(), company = $("company").value.trim();
+  $("errName").textContent = firstName ? "" : "Please enter your first name.";
+  $("errEmail").textContent = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? "" : "Please enter a valid email address.";
+  $("errCompany").textContent = company ? "" : "Please enter your company.";
+  if(!firstName || $("errEmail").textContent || !company) return;
+
+  const a = analyse();
+  lead = {firstName, email, company};
+  const payload = {firstName, email, company,
+    result: TYPES[a.primary].name, secondary: a.blend ? TYPES[a.blend].name : null,
+    scores: a.total, friction: a.hard, submittedAt: new Date().toISOString()};
+  if(CONFIG.WEBHOOK_URL){
+    // text/plain + no-cors keeps this a "simple" request, which a Google Apps Script web app accepts without a CORS preflight
+    try{ await fetch(CONFIG.WEBHOOK_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}); }
+    catch(err){ console.warn("Webhook failed", err); }
+  }
+  hide("gateScreen"); showResult();
+});
+
+/* ---------- RESULT ---------- */
+function showResult(){
+  const a = analyse(), p = TYPES[a.primary];
+  $("progressBar").style.width = "100%";
+  show("resultScreen");
+
+  const row = $("badgeRow"); row.innerHTML = "";
+  [a.primary, a.blend].filter(Boolean).forEach(t=>{
+    const b = document.createElement("span"); b.className = "badge"; b.textContent = TYPES[t].name; b.style.background = TYPES[t].color; row.appendChild(b);
+  });
+
+  $("resultTitle").textContent = lead ? `${lead.firstName}, here\u2019s your quick snapshot` : "Here\u2019s your quick snapshot";
+  $("resultSubtitle").textContent = lead ? `Prepared for ${lead.company}` : "Based on your answers across 8 scenarios";
+
+  const bars = $("bars"); bars.innerHTML = "";
+  const max = 8;
+  ["blue","red","green"].forEach(t=>{
+    const r = document.createElement("div"); r.className = "bar-row";
+    const l = document.createElement("span"); l.textContent = TYPES[t].short;
+    const tr = document.createElement("div"); tr.className = "bar-track";
+    const f = document.createElement("div"); f.className = "bar-fill"; f.style.background = TYPES[t].color; f.style.width = "0%";
+    tr.appendChild(f);
+    const n = document.createElement("span"); n.textContent = `${a.total[t]}/${max}`;
+    r.append(l, tr, n); bars.appendChild(r);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ f.style.width = (a.total[t]/max*100)+"%"; }));
+  });
+
+  $("resDrive").textContent = p.drive;
+  $("resStrength").textContent = p.strength;
+  $("resOverdone").textContent = p.overdone;
+
+  if(a.shift){
+    $("resShift").textContent = `When things go well you lean ${TYPES[a.shift.from].short.toLowerCase()}-driven, but under conflict you move toward ${TYPES[a.shift.to].short.toLowerCase()}. Teammates who only see you in one state may be surprised by the other.`;
+    show("shiftBox");
+  } else hide("shiftBox");
+
+  $("resFriction").textContent = FRICTION[a.primary][a.hard];
+}
+
+$("restartBtn").addEventListener("click", ()=>{
+  current = 0; answers.length = 0; lead = null;
+  order.forEach(shuffle);
+  $("leadForm").reset();
+  ["errName","errEmail","errCompany"].forEach(i=>$(i).textContent="");
+  hide("resultScreen"); hide("gateScreen"); show("questionScreen");
+  renderQuestion();
+});
+
+renderQuestion();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
