@@ -57,6 +57,7 @@ h2{font-size:22px;line-height:1.3;margin:0 0 20px}
 .start .benefit{font-size:16px;line-height:1.5;color:var(--muted);margin:0 auto 20px;max-width:420px}
 .start .meta{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);background:#f3ecff;border-radius:999px;padding:6px 14px;margin-bottom:22px}
 .start .small{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.4}
+.result-item.locked{background:#f3ecff;border-color:#e4d6ff}
 .hidden{display:none}
 </style>
 
@@ -79,10 +80,21 @@ h2{font-size:22px;line-height:1.3;margin:0 0 20px}
   <button class="back-btn hidden" id="backBtn" type="button">← Back</button>
 </div>
 
+<div id="teaserScreen" class="hidden">
+  <div id="teaserBadges"></div>
+  <div class="step-label">Your result</div>
+  <h2 id="teaserTitle"></h2>
+  <div class="result-grid">
+    <div class="result-item"><h4>What drives you</h4><p id="teaserDrive"></p></div>
+    <div class="result-item"><h4>Your go-to strength</h4><p id="teaserStrength"></p></div>
+    <div class="result-item locked"><h4>🔒 In your full cheat sheet</h4><p>Your score breakdown, what to watch for when you are stressed, how your style shifts in conflict, and a tip for working with your toughest match.</p></div>
+  </div>
+  <button class="submit-btn" id="unlockBtn" type="button">Get my full cheat sheet →</button>
+</div>
+
 <div id="gateScreen" class="hidden">
-  <div class="step-label">Snapshot ready</div>
+  <div class="step-label">Almost there</div>
   <h2>Where should we send your "How to Work With Me" cheat sheet?</h2>
-  <div class="preview-box" id="previewBox"></div>
   <form id="leadForm" novalidate>
     <div class="field">
       <label for="firstName">First name</label>
@@ -103,7 +115,7 @@ h2{font-size:22px;line-height:1.3;margin:0 0 20px}
     <button type="submit" class="submit-btn">Unlock my full snapshot →</button>
     <div class="privacy" id="privacyLine"></div>
   </form>
-  <button class="link-btn hidden" id="skipBtn" type="button">Skip and just show my result</button>
+  <button class="link-btn" id="backToResultBtn" type="button">← Back to my result</button>
 </div>
 
 <div id="resultScreen" class="hidden">
@@ -127,8 +139,7 @@ h2{font-size:22px;line-height:1.3;margin:0 0 20px}
 /* ---------- CONFIG ---------- */
 const CONFIG = {
   REQUIRE_GATE: true,     // false = show result immediately, no lead form
-  ALLOW_SKIP: true,       // show "Skip" link on the lead form
-  WEBHOOK_URL: "https://script.google.com/macros/s/AKfycbwJgrFgGAxSAagiudpUmLdYItYGCxvNCFsh5V7IYxF_MgTlZrWlWpTIr6VP82w2qw3E/exec"  // Apps Script web app (/exec)
+    WEBHOOK_URL: "https://script.google.com/macros/s/AKfycbwJgrFgGAxSAagiudpUmLdYItYGCxvNCFsh5V7IYxF_MgTlZrWlWpTIr6VP82w2qw3E/exec"  // Apps Script web app (/exec)
 };
 
 /* ---------- CONTENT ---------- */
@@ -265,19 +276,24 @@ function finish(){
   $("progressBar").style.width = "90%";
   hide("questionScreen");
   if(!CONFIG.REQUIRE_GATE){ showResult(); return; }
-  const a = analyse();
-  const label = a.blend ? `${TYPES[a.primary].name} with a strong ${TYPES[a.blend].short} streak` : TYPES[a.primary].name;
-  const hardLine = {red:"fast-moving, blunt communicators", blue:"people who talk a lot without deciding", green:"rigid or slow-to-act teammates"}[a.hard];
-  $("previewBox").innerHTML = "";
-  $("previewBox").append("Based on your answers, you lean ");
-  const s1 = document.createElement("strong"); s1.textContent = label; $("previewBox").append(s1);
-  $("previewBox").append(" \u2014 and your biggest friction point is usually with ");
-  const s2 = document.createElement("strong"); s2.textContent = hardLine; $("previewBox").append(s2, ".");
-  $("privacyLine").textContent = CONFIG.WEBHOOK_URL ? "No spam. Just your snapshot and one follow-up." : "Your answers stay on this page.";
-  $("skipBtn").classList.toggle("hidden", !CONFIG.ALLOW_SKIP);
-  show("gateScreen");
+  showTeaser();
 }
-$("skipBtn").addEventListener("click", ()=>{ lead = null; hide("gateScreen"); showResult(); });
+function showTeaser(){
+  const a = analyse(), p = TYPES[a.primary];
+  const row = $("teaserBadges"); row.innerHTML = "";
+  [a.primary, a.blend].filter(Boolean).forEach(t=>{
+    const b = document.createElement("span"); b.className = "badge"; b.textContent = TYPES[t].name; b.style.background = TYPES[t].color; row.appendChild(b);
+  });
+  $("teaserTitle").textContent = a.blend ? `You lean ${p.short}-driven, with a strong ${TYPES[a.blend].short.toLowerCase()} streak` : `You lean ${p.short}-driven`;
+  $("teaserDrive").textContent = p.drive;
+  $("teaserStrength").textContent = p.strength;
+  show("teaserScreen");
+}
+$("unlockBtn").addEventListener("click", ()=>{
+  $("privacyLine").textContent = CONFIG.WEBHOOK_URL ? "No spam. Just your cheat sheet and one follow-up." : "Your answers stay on this page.";
+  hide("teaserScreen"); show("gateScreen");
+});
+$("backToResultBtn").addEventListener("click", ()=>{ hide("gateScreen"); show("teaserScreen"); });
 
 $("leadForm").addEventListener("submit", async e=>{
   e.preventDefault();
@@ -344,7 +360,7 @@ $("restartBtn").addEventListener("click", ()=>{
   order.forEach(shuffle);
   $("leadForm").reset();
   ["errName","errEmail","errCompany"].forEach(i=>$(i).textContent="");
-  hide("resultScreen"); hide("gateScreen"); show("progressWrap"); show("questionScreen");
+  hide("resultScreen"); hide("gateScreen"); hide("teaserScreen"); show("progressWrap"); show("questionScreen");
   renderQuestion();
 });
 
