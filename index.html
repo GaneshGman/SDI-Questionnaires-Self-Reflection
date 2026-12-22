@@ -58,9 +58,15 @@ h2{font-size:22px;line-height:1.3;margin:0 0 20px}
 .start .benefit{font-size:16px;line-height:1.5;color:var(--muted);margin:0 auto 20px;max-width:420px}
 .start .meta{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);background:#f3ecff;border-radius:999px;padding:6px 14px;margin-bottom:22px}
 .start .small{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.4}
-.summary-line{font-size:20px;line-height:1.4;font-weight:700;margin:0 0 14px}
-.summary-text{font-size:15px;line-height:1.55;color:var(--muted);margin:0 0 26px}
-.ask{font-size:16px;line-height:1.35;margin:0 0 14px}
+.summary-card{--c1:#7c3aed;--c2:#7c3aed;position:relative;overflow:hidden;background:linear-gradient(180deg,#faf7ff 0%,#fff 70%);border:1px solid #e4d6ff;border-radius:16px;padding:24px 20px 20px;margin-bottom:28px;box-shadow:0 8px 24px rgba(124,58,237,.08)}
+.summary-card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.summary-label{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:#f3ecff;border-radius:999px;padding:5px 12px;margin-bottom:12px}
+.gate-badges{margin-bottom:4px}
+.gate-badges .badge{margin-bottom:8px}
+.summary-line{font-size:19px;line-height:1.45;font-weight:700;margin:4px 0 14px}
+.summary-sep{height:1px;background:#eadcff;margin:0 0 14px}
+.summary-text{font-size:15px;line-height:1.6;color:#4b5563;margin:0}
+.ask{font-size:17px;line-height:1.4;margin:0 0 16px}
 .includes{text-align:center;font-size:13px;color:var(--muted);margin-top:10px}
 .hidden{display:none}
 </style>
@@ -85,10 +91,14 @@ h2{font-size:22px;line-height:1.3;margin:0 0 20px}
 </div>
 
 <div id="gateScreen" class="hidden">
-  <div class="step-label">Your Working Style Is</div>
-  <p class="summary-line" id="summaryLine"></p>
-  <p class="summary-text" id="summaryText"></p>
-  <h3 class="ask">Where should we send your "How to Work With Me" cheat sheet?</h3>
+  <div class="summary-card" id="summaryCard">
+    <div class="summary-label">Your working style is</div>
+    <div class="gate-badges" id="gateBadges"></div>
+    <p class="summary-line" id="summaryLine"></p>
+    <div class="summary-sep"></div>
+    <p class="summary-text" id="summaryText"></p>
+  </div>
+  <h3 class="ask">Unlock your full working style and get your "How to Work With Me" cheat sheet.</h3>
   <form id="leadForm" novalidate>
     <div class="field">
       <label for="firstName">First name</label>
@@ -311,6 +321,13 @@ function showGate(){
     ? `You like to ${LIKES[m[0]]}` + (a.blend ? `, but you also ${ALSO[a.blend]}` : "")
     : `You like to ${LIKES[m[0]]}, and you also ${ALSO[m[1]]}`;
   $("summaryText").textContent = likes + `. ` + (m.includes(a.hard) ? SAME[a.hard] : TENSION[a.hard]);
+  const row = $("gateBadges"); row.innerHTML = "";
+  [...m, a.blend].filter(Boolean).forEach(t=>{
+    const b = document.createElement("span"); b.className = "badge"; b.textContent = TYPES[t].name; b.style.background = TYPES[t].color; row.appendChild(b);
+  });
+  const second = m[1] || a.blend || m[0];
+  $("summaryCard").style.setProperty("--c1", TYPES[m[0]].color);
+  $("summaryCard").style.setProperty("--c2", TYPES[second].color);
   $("skipBtn").classList.toggle("hidden", !CONFIG.ALLOW_SKIP);
   show("gateScreen");
 }
